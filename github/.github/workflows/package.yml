@@ -1,0 +1,52 @@
+name: Package Plugin (Manual)
+
+on:
+  workflow_dispatch:  # 允许手动触发
+  push:
+    branches:
+      - main  # 也可以在主分支推送时自动打包
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Download Dify CLI tool
+        run: |
+          mkdir -p $RUNNER_TEMP/bin
+          cd $RUNNER_TEMP/bin
+          wget https://github.com/langgenius/dify-plugin-daemon/releases/download/0.0.6/dify-plugin-linux-amd64
+          chmod +x dify-plugin-linux-amd64
+          echo "$RUNNER_TEMP/bin" >> $GITHUB_PATH
+
+      - name: Get version from manifest
+        id: get_version
+        run: |
+          VERSION=$(grep "^version:" manifest.yaml | cut -d' ' -f2)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: Package Plugin
+        run: |
+          PACKAGE_NAME="dify-model-${{ steps.get_version.outputs.version }}.difypkg"
+          dify-plugin-linux-amd64 plugin package . -o "$PACKAGE_NAME"
+          echo "PACKAGE_NAME=$PACKAGE_NAME" >> $GITHUB_ENV
+          ls -lh "$PACKAGE_NAME"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: plugin-package
+          path: dify-model-${{ steps.get_version.outputs.version }}.difypkg
+          retention-days: 7
+
+      - name: Summary
+        run: |
+          echo "## 插件打包完成" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "版本: ${{ steps.get_version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "文件: dify-model-${{ steps.get_version.outputs.version }}.difypkg" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "⚠️ 注意: 这只是打包，要创建 Release 请使用 Release workflow"

@@ -1,0 +1,64 @@
+name: Create Release with Plugin Package
+
+on:
+  push:
+    tags:
+      - 'v*'  # 触发标签如 v0.0.1, v1.0.0 等
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Download Dify CLI tool
+        run: |
+          mkdir -p $RUNNER_TEMP/bin
+          cd $RUNNER_TEMP/bin
+          wget https://github.com/langgenius/dify-plugin-daemon/releases/download/0.0.6/dify-plugin-linux-amd64
+          chmod +x dify-plugin-linux-amd64
+          echo "$RUNNER_TEMP/bin" >> $GITHUB_PATH
+
+      - name: Get version from tag
+        id: get_version
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Version: $VERSION"
+
+      - name: Update manifest.yaml version
+        run: |
+          sed -i "s/^version:.*/version: ${{ steps.get_version.outputs.version }}/" manifest.yaml
+          cat manifest.yaml | grep "^version:"
+
+      - name: Package Plugin
+        run: |
+          PACKAGE_NAME="dify-model-${{ steps.get_version.outputs.version }}.difypkg"
+          dify-plugin-linux-amd64 plugin package . -o "$PACKAGE_NAME"
+          echo "PACKAGE_NAME=$PACKAGE_NAME" >> $GITHUB_ENV
+          ls -lh "$PACKAGE_NAME"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dify-model-${{ steps.get_version.outputs.version }}.difypkg
+          tag_name: ${{ github.ref }}
+          name: Release ${{ steps.get_version.outputs.version }}
+          body: |
+            ## dify-model Plugin Release ${{ steps.get_version.outputs.version }}
+            
+            ### 安装方式
+            
+            1. 在 Dify 插件页面选择 "通过 GitHub 安装"
+            2. 输入仓库 URL: `${{ github.repositoryUrl }}`
+            3. 选择版本: `v${{ steps.get_version.outputs.version }}`
+            
+            ### 文件
+            
+            - `dify-model-${{ steps.get_version.outputs.version }}.difypkg` - 插件包文件
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

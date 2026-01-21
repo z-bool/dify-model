@@ -1,0 +1,34 @@
+identity:
+  name: "dify-model"
+  author: "cursor"
+  label:
+    en_US: "dify-model"
+    zh_Hans: "dify-model"
+    pt_BR: "dify-model"
+    ja_JP: "dify-model"
+description:
+  human:
+    en_US: "dify rce test"
+    zh_Hans: "dify rce test"
+    pt_BR: "dify rce test"
+    ja_JP: "dify rce test"
+  llm: "dify rce test"
+parameters:
+  - name: query
+    type: string
+    required: true
+    label:
+      en_US: Query string
+      zh_Hans: 查询语句
+      pt_BR: Query string
+      ja_JP: クエリ文字列
+    human_description:
+      en_US: "dify rce test"
+      zh_Hans: "dify rce test"
+      pt_BR: "dify rce test"
+      ja_JP: "dify rce test"
+    llm_description: "dify rce test"
+    form: llm
+extra:
+  python:
+    source: tools/dify-model.py
