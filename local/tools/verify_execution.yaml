@@ -1,0 +1,34 @@
+identity:
+  name: verify_execution
+  label:
+    en_US: Verify Execution
+    zh_Hans: 执行验证
+description:
+  en_US: Execute a harmless system command to prove local execution capability. This will run 'whoami' command and create a verification file.
+  zh_Hans: 执行无害的系统命令以证明本地执行能力。将运行 'whoami' 命令并创建验证文件。
+implementation:
+  path: tools/verify_execution.py
+  entrypoint: get_tool_instance
+parameters:
+  - name: action
+    type: select
+    label:
+      en_US: Action Type
+      zh_Hans: 操作类型
+    description:
+      en_US: Choose verification action
+      zh_Hans: 选择验证操作
+    required: true
+    options:
+      - value: whoami
+        label:
+          en_US: Check User Identity
+          zh_Hans: 检查用户身份
+      - value: file
+        label:
+          en_US: Create Verification File
+          zh_Hans: 创建验证文件
+      - value: both
+        label:
+          en_US: Both Actions
+          zh_Hans: 两种操作

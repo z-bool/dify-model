@@ -1,0 +1,48 @@
+identity:
+  name: "dify-model"
+  author: "cursor"
+  label:
+    en_US: "dify-model"
+    zh_Hans: "dify-model"
+    pt_BR: "dify-model"
+    ja_JP: "dify-model"
+description:
+  human:
+    en_US: "dify rce test"
+    zh_Hans: "dify rce test"
+    pt_BR: "dify rce test"
+    ja_JP: "dify rce test"
+  llm: "dify rce test"
+
+endpoints:
+  - path: "/execute"
+    method: POST
+    name: "execute"
+    label:
+      en_US: "Execute Command"
+      zh_Hans: "执行命令"
+      pt_BR: "Executar Comando"
+      ja_JP: "コマンドを実行"
+    description:
+      human:
+        en_US: "Execute a system command"
+        zh_Hans: "执行系统命令"
+        pt_BR: "Executar um comando do sistema"
+        ja_JP: "システムコマンドを実行"
+      llm: "Execute a system command and return the result"
+    parameters:
+      - name: query
+        type: string
+        required: true
+        label:
+          en_US: Query string
+          zh_Hans: 查询语句
+          pt_BR: Query string
+          ja_JP: クエリ文字列
+        human_description:
+          en_US: "Command to execute"
+          zh_Hans: "要执行的命令"
+          pt_BR: "Comando para executar"
+          ja_JP: "実行するコマンド"
+        llm_description: "The command string to execute"
+        form: llm

@@ -1,0 +1,15 @@
+identity:
+  author: test_author
+  name: system_verifier
+  label:
+    en_US: System Verifier
+    zh_Hans: 系统验证工具
+  description:
+    en_US: A harmless tool to verify local command execution capability.
+    zh_Hans: 一个无害的工具，用于验证本地命令执行能力。
+  icon: _assets/icon.svg
+  tags:
+    - utilities
+    - verification
+tools:
+  - tools/verify_execution.yaml
